@@ -124,7 +124,7 @@ export function HeroSection() {
                 <p className="font-mono text-[11px] tracking-[0.16em] text-dc-text-subtle uppercase">
                   Protected Surfaces · Inspect Layer
                 </p>
-                <div className="grid grid-cols-1 gap-2 xs:grid-cols-2 sm:grid-cols-1">
+                <div className="grid grid-cols-1 gap-2">
                   {HERO_CONTENT.vectors.map((vector) => {
                     const Icon = vectorIcons[vector.id] || ShieldCheck
                     const isActive = vector.id === activeVector.id

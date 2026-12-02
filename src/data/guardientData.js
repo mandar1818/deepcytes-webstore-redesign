@@ -19,31 +19,31 @@ export const GUARDIENT_HERO = {
 export const GUARDIENT_SCREENSHOTS = [
   {
     id: 'shot-1',
-    src: '/images/guardient/6.png',
+    src: '/images/guardient/6.webp',
     title: 'Your Phone. Your Control',
     caption: 'Eliminate risky apps instantly with the Risk Overview scanner.',
   },
   {
     id: 'shot-2',
-    src: '/images/guardient/7.png',
+    src: '/images/guardient/7.webp',
     title: 'Data Theft Starts with Permissions',
     caption: 'Inspect per-app risk scores and shut down unauthorized access.',
   },
   {
     id: 'shot-3',
-    src: '/images/guardient/8.png',
+    src: '/images/guardient/8.webp',
     title: 'Sensors are watching',
     caption: 'View permission categories across camera, microphone, contacts, and calls.',
   },
   {
     id: 'shot-4',
-    src: '/images/guardient/9.png',
+    src: '/images/guardient/9.webp',
     title: 'Nothing Runs in the Dark Anymore',
     caption: 'Expose hidden background processes, screen time, and storage usage.',
   },
   {
     id: 'shot-5',
-    src: '/images/guardient/10.png',
+    src: '/images/guardient/10.webp',
     title: 'Full Visibility. Zero Blind Spots.',
     caption: 'Audit every permission and monitor Wi-Fi and mobile data usage per app.',
   },
