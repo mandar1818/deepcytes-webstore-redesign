@@ -1,18 +1,18 @@
-import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { SANCTUM_MODULES } from '../../data/sanctumData'
 import { THREAT_TO_MODULE_MAP } from '../../data/whySanctumData'
 import { useStore } from '../../context/useStore'
-import { Badge, Button, Card, Container, SectionHeading } from '../ui'
+import { Button, Container, SectionHeading } from '../ui'
 
 /**
- * Maps real mobile threat domains to Sanctum Core modules and directs users to Guardient or Products.
+ * Hairline-divided mapping from real mobile threat domains to Sanctum Core modules plus bottom CTA.
  */
 export function EcosystemMapping() {
   const { navigate } = useStore()
 
   return (
     <section className="py-16 sm:py-20">
-      <Container className="space-y-14">
+      <Container className="space-y-20">
         <div>
           <SectionHeading
             eyebrow="8 LAYERS. ONE MISSION."
@@ -20,18 +20,24 @@ export function EcosystemMapping() {
             highlight="real threats."
           />
 
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <div className="mt-10 divide-y divide-dc-border border-y border-dc-border">
             {THREAT_TO_MODULE_MAP.map((group) => (
-              <Card key={group.threatCategory} variant="elevated" className="p-6">
-                <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-dc-cyan-bright uppercase">
-                  {group.threatCategory}
-                </p>
-                <h3 className="mt-1.5 text-lg font-bold text-white">{group.threatHeadline}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-dc-text-muted">
+              <div
+                key={group.threatCategory}
+                className="grid items-center gap-6 py-7 lg:grid-cols-12"
+              >
+                <div className="lg:col-span-4">
+                  <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-dc-cyan-bright uppercase">
+                    {group.threatCategory}
+                  </p>
+                  <h3 className="mt-1 text-lg font-bold text-white">{group.threatHeadline}</h3>
+                </div>
+
+                <p className="text-sm leading-relaxed text-dc-text-muted lg:col-span-5">
                   {group.explanation}
                 </p>
 
-                <div className="mt-5 flex flex-wrap gap-2.5 border-t border-dc-border pt-4">
+                <div className="flex flex-wrap gap-2.5 lg:col-span-3 lg:justify-end">
                   {group.modules.map((modName) => {
                     const mod = SANCTUM_MODULES.find(
                       (m) => m.name === modName || m.shortName === modName,
@@ -44,41 +50,38 @@ export function EcosystemMapping() {
                         onClick={() =>
                           navigate(mod.id === 'guardient' ? '/guardient' : '/products')
                         }
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dc-border-bright bg-dc-surface px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-dc-cyan/50 hover:text-dc-cyan-bright"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dc-border-bright bg-dc-surface px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-dc-cyan/50 hover:text-dc-cyan-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright"
                       >
                         <img
                           src={mod.image}
                           alt={mod.name}
-                          className="h-5 w-5 rounded-md object-cover"
+                          className="h-5 w-5 rounded object-cover"
                         />
                         <span>{mod.shortName || mod.name}</span>
                       </button>
                     )
                   })}
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
         </div>
 
-        {/* Bottom CTA */}
-        <Card
-          variant="accent"
-          className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center"
-        >
+        {/* Open Bottom CTA Band */}
+        <div className="flex flex-col justify-between gap-8 border-t border-dc-border pt-14 lg:flex-row lg:items-center">
           <div className="max-w-xl">
-            <Badge icon={ShieldCheck} className="mb-3">
+            <p className="font-mono text-xs font-medium tracking-[0.18em] text-dc-cyan-bright uppercase">
               START WITH LAYER 01
-            </Badge>
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
               Audit your device with Guardient — completely free.
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-dc-text-muted sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-dc-text-muted sm:text-base">
               Inspect app risk scores, camera and microphone permissions, and background activity directly on your device.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3.5">
             <Button size="lg" variant="primary" onClick={() => navigate('/guardient')}>
               <span>Go to Guardient</span>
               <ArrowRight className="h-4 w-4" />
@@ -87,7 +90,7 @@ export function EcosystemMapping() {
               <span>View All Products</span>
             </Button>
           </div>
-        </Card>
+        </div>
       </Container>
     </section>
   )

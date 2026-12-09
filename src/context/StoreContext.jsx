@@ -14,6 +14,8 @@ export function StoreProvider({ children }) {
   const [currency, setCurrency] = useState('INR')
   const [cartItems, setCartItems] = useState([])
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isDemoOpen, setIsDemoOpen] = useState(false)
+  const [demoStep, setDemoStep] = useState(0)
   const [toast, setToast] = useState(null)
   const toastTimerRef = useRef(null)
 
@@ -111,6 +113,15 @@ export function StoreProvider({ children }) {
     [currency],
   )
 
+  const openDemo = useCallback((initialStep = 0) => {
+    setDemoStep(initialStep)
+    setIsDemoOpen(true)
+  }, [])
+
+  const closeDemo = useCallback(() => {
+    setIsDemoOpen(false)
+  }, [])
+
   const value = useMemo(
     () => ({
       currentPath,
@@ -124,6 +135,11 @@ export function StoreProvider({ children }) {
       clearCart,
       isCartOpen,
       setIsCartOpen,
+      isDemoOpen,
+      demoStep,
+      setDemoStep,
+      openDemo,
+      closeDemo,
       totalCount,
       subtotal,
       formatAmount,
@@ -140,6 +156,10 @@ export function StoreProvider({ children }) {
       removeFromCart,
       clearCart,
       isCartOpen,
+      isDemoOpen,
+      demoStep,
+      openDemo,
+      closeDemo,
       totalCount,
       subtotal,
       formatAmount,

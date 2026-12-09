@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { ArrowRight, ChevronDown, LogIn, Menu, ShoppingBag } from 'lucide-react'
 import { CURRENCIES } from '../../data/sanctumData'
 import { useStore } from '../../context/useStore'
@@ -75,7 +76,7 @@ export function Navbar({ onOpenMobileMenu, onOpenLogin }) {
   ]
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#05070b]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#04060a]/88 backdrop-blur-xl">
       <Container className="flex h-16 items-center justify-between gap-4 sm:h-[72px]">
         {/* Left: Sanctum Suite Brand */}
         <button
@@ -104,12 +105,17 @@ export function Navbar({ onOpenMobileMenu, onOpenLogin }) {
               onClick={item.onClick}
               aria-current={item.isActive ? 'page' : undefined}
               className={cn(
-                'relative cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright',
-                item.isActive
-                  ? 'border border-dc-cyan/35 bg-dc-cyan/12 text-white shadow-[0_0_16px_-6px_rgba(6,182,212,0.55)]'
-                  : 'border border-transparent text-dc-text-muted hover:bg-white/[0.05] hover:text-white',
+                'relative cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright',
+                item.isActive ? 'text-white' : 'text-dc-text-muted hover:text-white',
               )}
             >
+              {item.isActive && (
+                <motion.span
+                  layoutId="nav-active-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 -z-10 rounded-full border border-white/15 bg-white/[0.08]"
+                />
+              )}
               {item.label}
             </button>
           ))}
@@ -198,9 +204,9 @@ export function Navbar({ onOpenMobileMenu, onOpenLogin }) {
             size="sm"
             onClick={() => navigate('/products')}
             className={cn(
-              'h-10 rounded-full px-4 text-xs font-bold tracking-wide',
+              'h-10 rounded-full px-4 text-xs font-semibold tracking-wide',
               currentPath === '/products' &&
-                'ring-2 ring-dc-cyan-bright/60 ring-offset-2 ring-offset-dc-bg',
+                'ring-2 ring-dc-cyan-bright/50 ring-offset-2 ring-offset-dc-bg',
             )}
           >
             <span>Our Products</span>

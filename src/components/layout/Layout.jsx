@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import { CheckCircle2, X } from 'lucide-react'
 import { useStore } from '../../context/useStore'
 import { CartDrawer } from './CartDrawer'
@@ -7,6 +7,7 @@ import { Footer } from './Footer'
 import { LoginModal } from './LoginModal'
 import { MobileNavDrawer } from './MobileNavDrawer'
 import { Navbar } from './Navbar'
+import { GuardientDemoModal } from '../shared/GuardientDemoModal'
 
 /**
  * Shared application shell combining responsive header, main content, drawers, toast, and footer.
@@ -15,9 +16,20 @@ export function Layout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
   const { toast, dismissToast, setIsCartOpen } = useStore()
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  })
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-dc-bg text-dc-text">
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-gradient-to-r from-dc-cyan-bright via-dc-cyan to-dc-blue opacity-80"
+      />
       <Navbar
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
         onOpenLogin={() => setLoginOpen(true)}
@@ -37,6 +49,8 @@ export function Layout({ children }) {
         isOpen={loginOpen}
         onClose={() => setLoginOpen(false)}
       />
+
+      <GuardientDemoModal />
 
       <CartDrawer />
 

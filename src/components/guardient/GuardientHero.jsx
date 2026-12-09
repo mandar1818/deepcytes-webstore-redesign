@@ -1,27 +1,44 @@
-import { useEffect } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   CheckCircle2,
   ChevronRight,
   Download,
   ExternalLink,
+  Play,
   Plus,
-  ShieldCheck,
   Star,
   X,
 } from 'lucide-react'
 import { GUARDIENT_HERO, GUARDIENT_OVERVIEW } from '../../data/guardientData'
+import { GUARDIENT_DEMO_SCREENS } from '../../data/guardientDemoData'
 import { SANCTUM_MODULES } from '../../data/sanctumData'
 import { useStore } from '../../context/useStore'
-import { Badge, Button, Container } from '../ui'
+import { cn } from '../../utils/cn'
+import { Button, Container } from '../ui'
+
+const GuardientPhoneCanvas = lazy(() => import('./GuardientPhoneCanvas'))
+
+const CAMERA_PRESETS = [
+  { id: 'front', label: 'Front UI' },
+  { id: 'angle', label: '3/4 View' },
+  { id: 'edge', label: 'Rear Profile' },
+]
 
 /**
- * Guardient hero with breadcrumb, app icon, verified metrics, and prominent free download actions.
+ * Open editorial Guardient hero with breadcrumb, verified metrics, and free download actions.
  */
 export function GuardientHero({ apkModalOpen, setApkModalOpen }) {
-  const { navigate, addToCart, cartItems, setIsCartOpen } = useStore()
+  const { navigate, addToCart, cartItems, setIsCartOpen, openDemo } = useStore()
+  const prefersReducedMotion = useReducedMotion()
+  const [screenIndex, setScreenIndex] = useState(0)
+  const [cameraPreset, setCameraPreset] = useState('front')
+  const [webglFailed, setWebglFailed] = useState(false)
+
   const guardientModule = SANCTUM_MODULES.find((m) => m.id === 'guardient')
   const inCart = cartItems.some((item) => item.id === 'guardient')
+  const activeScreen = GUARDIENT_DEMO_SCREENS[screenIndex] || GUARDIENT_DEMO_SCREENS[0]
+  const show3D = !prefersReducedMotion && !webglFailed
 
   useEffect(() => {
     if (!apkModalOpen) return
@@ -33,17 +50,17 @@ export function GuardientHero({ apkModalOpen, setApkModalOpen }) {
   }, [apkModalOpen, setApkModalOpen])
 
   return (
-    <section className="relative overflow-hidden border-b border-dc-border/70 py-10 sm:py-14 lg:py-16">
+    <section className="relative overflow-hidden border-b border-dc-border/70 py-12 sm:py-16">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-28 h-80 bg-[radial-gradient(ellipse_at_top,rgba(6,182,212,0.14),rgba(59,130,246,0.06)_50%,transparent_75%)]"
+        className="pointer-events-none absolute inset-x-0 -top-28 h-80 bg-[radial-gradient(ellipse_at_top,rgba(6,182,212,0.11),rgba(59,130,246,0.04)_55%,transparent_75%)]"
       />
 
       <Container className="relative">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-8 flex flex-wrap items-center gap-2 font-mono text-xs text-dc-text-subtle"
+          className="mb-10 flex flex-wrap items-center gap-2 font-mono text-xs text-dc-text-subtle"
         >
           <button
             type="button"
@@ -64,128 +81,184 @@ export function GuardientHero({ apkModalOpen, setApkModalOpen }) {
           <span className="text-dc-text">Guardient</span>
         </nav>
 
-        {/* Hero Card */}
+        {/* Open 12-Column Product Hero + Interactive 3D Smartphone Hardware */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
-          className="rounded-2xl border border-dc-border-bright bg-dc-surface/90 p-6 shadow-2xl shadow-black/50 sm:p-8 lg:p-10"
+          className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10"
         >
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            {/* Left App Summary */}
-            <div className="lg:col-span-8">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                <div className="relative shrink-0">
-                  <div
-                    aria-hidden="true"
-                    className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-dc-cyan/30 to-dc-blue/20 blur-md"
-                  />
-                  <img
-                    src={GUARDIENT_HERO.icon}
-                    alt="Guardient app icon"
-                    className="relative h-24 w-24 rounded-2xl border border-dc-border-bright object-cover shadow-lg sm:h-28 sm:w-28"
-                  />
+          {/* Left App Summary */}
+          <div className="min-w-0 lg:col-span-7">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+              <img
+                src={GUARDIENT_HERO.icon}
+                alt="Guardient app icon"
+                className="h-24 w-24 shrink-0 rounded-2xl border border-dc-border-bright object-cover shadow-xl shadow-black/60 sm:h-28 sm:w-28"
+              />
+
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-xs font-medium tracking-[0.18em] text-dc-cyan-bright uppercase">
+                  Free Mobile Security · v2.0.0
+                </p>
+
+                <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[44px]">
+                  {GUARDIENT_HERO.name}
+                </h1>
+
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span className="font-semibold text-dc-cyan-bright">
+                    {GUARDIENT_HERO.publisher}
+                  </span>
+                  <span className="text-dc-text-subtle">·</span>
+                  <span className="text-dc-text-muted">{GUARDIENT_HERO.priceLabel}</span>
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <Badge icon={ShieldCheck}>Free Mobile Security</Badge>
-                    <span className="font-mono text-xs text-dc-text-subtle">
-                      v2.0.0 · Android
-                    </span>
-                  </div>
-
-                  <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px]">
-                    {GUARDIENT_HERO.name}
-                  </h1>
-
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="font-semibold text-dc-cyan-bright">
-                      {GUARDIENT_HERO.publisher}
-                    </span>
-                    <span className="text-dc-text-subtle">·</span>
-                    <span className="text-dc-text-muted">{GUARDIENT_HERO.priceLabel}</span>
-                  </div>
-
-                  <p className="mt-4 max-w-2xl border-l-2 border-dc-cyan/60 pl-4 text-base leading-relaxed text-dc-text">
-                    {GUARDIENT_HERO.tagline}
-                  </p>
-                </div>
-              </div>
-
-              {/* Primary Free Download Actions */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Button
-                  size="lg"
-                  variant="primary"
-                  onClick={() => setApkModalOpen(true)}
-                >
-                  <Download className="h-4 w-4" />
-                  <span>Download for Android (APK)</span>
-                </Button>
-
-                <a
-                  href={GUARDIENT_HERO.googlePlayUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-dc-border-bright bg-dc-surface-elevated px-6 text-base font-medium text-white transition-all hover:border-dc-cyan/50 hover:text-dc-cyan-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright"
-                >
-                  <span>Get it on Google Play</span>
-                  <ExternalLink className="h-4 w-4 text-dc-cyan-bright" />
-                </a>
-
-                {guardientModule && (
-                  <Button
-                    size="lg"
-                    variant="ghost"
-                    onClick={() => (inCart ? setIsCartOpen(true) : addToCart(guardientModule))}
-                  >
-                    {inCart ? (
-                      <>
-                        <CheckCircle2 className="h-4 w-4 text-dc-cyan-bright" />
-                        <span>In Cart · View</span>
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-4 w-4" />
-                        <span>Add Free Plan to Cart</span>
-                      </>
-                    )}
-                  </Button>
-                )}
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-dc-text sm:text-lg">
+                  {GUARDIENT_HERO.tagline}
+                </p>
               </div>
             </div>
 
-            {/* Right Metrics & Tags */}
-            <div className="space-y-4 rounded-xl border border-dc-border bg-dc-bg/80 p-5 lg:col-span-4">
-              <div className="grid grid-cols-3 divide-x divide-dc-border text-center">
-                {GUARDIENT_HERO.stats.map((stat) => (
-                  <div key={stat.label} className="px-2">
-                    <p className="flex items-center justify-center gap-1 text-xl font-bold text-white sm:text-2xl">
-                      <span>{stat.value}</span>
-                      {stat.highlight && (
-                        <Star className="h-4 w-4 fill-dc-cyan-bright text-dc-cyan-bright" />
+            {/* Verified Stats & Categories Row */}
+            <div className="mt-8 grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-4 text-center sm:max-w-lg sm:text-left">
+              {GUARDIENT_HERO.stats.map((stat, idx) => (
+                <div key={stat.label} className={idx > 0 ? 'px-3 sm:pl-5' : 'pr-3'}>
+                  <p className="flex items-center justify-center gap-1 text-xl font-bold text-white sm:justify-start sm:text-2xl">
+                    <span>{stat.value}</span>
+                    {stat.highlight && (
+                      <Star className="h-4 w-4 fill-dc-cyan-bright text-dc-cyan-bright" />
+                    )}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[10px] tracking-wider text-dc-text-subtle uppercase">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Primary Free Download Actions */}
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <Button
+                size="lg"
+                variant="primary"
+                onClick={() => setApkModalOpen(true)}
+              >
+                <Download className="h-4 w-4" />
+                <span>Download for Android (APK)</span>
+              </Button>
+
+              <a
+                href={GUARDIENT_HERO.googlePlayUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-7 text-sm font-medium text-white transition-colors hover:border-dc-cyan/50 hover:text-dc-cyan-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright sm:text-base"
+              >
+                <span>Get it on Google Play</span>
+                <ExternalLink className="h-4 w-4 text-dc-cyan-bright" />
+              </a>
+
+              <Button
+                size="lg"
+                variant="secondary"
+                onClick={() => openDemo(screenIndex)}
+              >
+                <Play className="h-4 w-4 fill-current text-dc-cyan-bright" />
+                <span>Explore Interactive Demo</span>
+              </Button>
+
+              {guardientModule && (
+                <button
+                  type="button"
+                  onClick={() => (inCart ? setIsCartOpen(true) : addToCart(guardientModule))}
+                  className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-2 text-sm font-medium text-dc-text-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dc-cyan-bright"
+                >
+                  {inCart ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4 text-dc-cyan-bright" />
+                      <span>In Cart · View</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4" />
+                      <span>Add Free Plan to Cart</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Right: Interactive 3D Guardient Phone + Screen & Angle Switchers */}
+          <div className="min-w-0 lg:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#06090f] p-4 sm:p-5">
+              {/* Camera Angle Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                <span className="font-mono text-[10px] tracking-[0.16em] text-dc-cyan-bright uppercase">
+                  INTERACTIVE 3D HARDWARE
+                </span>
+                <div className="flex gap-1.5">
+                  {CAMERA_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setCameraPreset(preset.id)}
+                      className={cn(
+                        'cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[10px] transition-colors',
+                        cameraPreset === preset.id
+                          ? 'border-dc-cyan-bright/60 bg-dc-cyan/12 text-white'
+                          : 'border-white/10 text-dc-text-muted hover:text-white',
                       )}
-                    </p>
-                    <p className="mt-1 font-mono text-[10px] tracking-wider text-dc-text-subtle uppercase">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="border-t border-dc-border pt-4">
-                <p className="mb-2.5 font-mono text-[10px] tracking-wider text-dc-text-subtle uppercase">
-                  Categories & Architecture
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {GUARDIENT_HERO.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md border border-dc-border bg-dc-surface px-2.5 py-1 font-mono text-[11px] text-dc-text-muted"
+              {show3D ? (
+                <Suspense fallback={<div className="h-[340px] sm:h-[400px]" />}>
+                  <GuardientPhoneCanvas
+                    screenIndex={screenIndex}
+                    cameraPreset={cameraPreset}
+                    onFallback={() => setWebglFailed(true)}
+                  />
+                </Suspense>
+              ) : (
+                <div className="flex justify-center py-6">
+                  <img
+                    src={activeScreen.poster}
+                    alt={activeScreen.title}
+                    className="w-56 rounded-2xl border border-white/15 object-cover"
+                  />
+                </div>
+              )}
+
+              {/* Screen Switcher Bar (01-05) */}
+              <div className="border-t border-white/[0.08] pt-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-white">
+                    {activeScreen.step} · {activeScreen.title}
+                  </span>
+                  <span className="font-mono text-[10px] text-dc-text-subtle">
+                    Drag phone to rotate
+                  </span>
+                </div>
+                <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+                  {GUARDIENT_DEMO_SCREENS.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setScreenIndex(idx)}
+                      className={cn(
+                        'shrink-0 cursor-pointer rounded-full border px-3 py-1 font-mono text-[10px] whitespace-nowrap transition-colors',
+                        idx === screenIndex
+                          ? 'border-dc-cyan-bright/60 bg-dc-cyan/15 text-dc-cyan-bright'
+                          : 'border-white/10 text-dc-text-muted hover:text-white',
+                      )}
                     >
-                      {tag}
-                    </span>
+                      {s.step} {s.title}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -241,16 +314,16 @@ export function GuardientHero({ apkModalOpen, setApkModalOpen }) {
                 </button>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-dc-border bg-dc-bg/70 p-4 text-xs">
+              <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-dc-border py-4 text-xs">
                 {GUARDIENT_OVERVIEW.appInfo.map((info) => (
                   <div key={info.label}>
-                    <p className="font-mono text-[10px] tracking-wider text-dc-text-subtle uppercase">
+                    <dt className="font-mono text-[10px] tracking-wider text-dc-text-subtle uppercase">
                       {info.label}
-                    </p>
-                    <p className="mt-0.5 font-medium text-white">{info.value}</p>
+                    </dt>
+                    <dd className="mt-1 font-medium text-white">{info.value}</dd>
                   </div>
                 ))}
-              </div>
+              </dl>
 
               <p className="mt-4 text-sm leading-relaxed text-dc-text-muted">
                 Guardient is fully free and runs analysis directly on your device with built-in native integrity verification. Install directly from Google Play or via the official DeepCytes webstore release portal.
@@ -261,7 +334,7 @@ export function GuardientHero({ apkModalOpen, setApkModalOpen }) {
                   href={GUARDIENT_HERO.googlePlayUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-dc-cyan to-dc-blue px-5 text-sm font-semibold text-slate-950 transition-all hover:brightness-110"
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#04060a] transition-colors hover:bg-[#dff7fc]"
                 >
                   <span>Install from Google Play</span>
                   <ExternalLink className="h-4 w-4" />

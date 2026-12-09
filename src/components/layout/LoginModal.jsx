@@ -175,7 +175,7 @@ export function LoginModal({ isOpen, onClose }) {
               href="https://webstore.deepcytes.io/"
               target="_blank"
               rel="noreferrer"
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dc-border-bright bg-dc-surface text-sm font-medium text-white transition-colors hover:border-dc-cyan/50 hover:text-dc-cyan-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.03] text-sm font-medium text-white transition-colors hover:border-dc-cyan/50 hover:text-dc-cyan-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright"
             >
               <span>Continue on DeepCytes Webstore</span>
               <ExternalLink className="h-3.5 w-3.5 text-dc-cyan-bright" />

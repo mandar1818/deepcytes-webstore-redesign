@@ -1,4 +1,4 @@
-import { MotionConfig } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Layout } from './components/layout/Layout'
 import { StoreProvider } from './context/StoreContext'
 import { useStore } from './context/useStore'
@@ -9,10 +9,31 @@ import { WhySanctumPage } from './pages/WhySanctumPage'
 
 function PageRenderer() {
   const { currentPath } = useStore()
-  if (currentPath === '/products') return <ProductsPage />
-  if (currentPath === '/guardient') return <GuardientPage />
-  if (currentPath === '/why-sanctum') return <WhySanctumPage />
-  return <HomePage />
+  const routeKey =
+    currentPath === '/products' ||
+    currentPath === '/guardient' ||
+    currentPath === '/why-sanctum'
+      ? currentPath
+      : '/'
+
+  let page = <HomePage />
+  if (routeKey === '/products') page = <ProductsPage />
+  else if (routeKey === '/guardient') page = <GuardientPage />
+  else if (routeKey === '/why-sanctum') page = <WhySanctumPage />
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={routeKey}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -6 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+      >
+        {page}
+      </motion.div>
+    </AnimatePresence>
+  )
 }
 
 function App() {
