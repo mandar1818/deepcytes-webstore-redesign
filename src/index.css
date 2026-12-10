@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-dc-bg: #05070b;
-  --color-dc-surface: #0b1018;
-  --color-dc-surface-elevated: #111824;
-  --color-dc-border: #1b2636;
-  --color-dc-border-bright: #263850;
+  --color-dc-bg: #04060a;
+  --color-dc-surface: #090d14;
+  --color-dc-surface-elevated: #0f1520;
+  --color-dc-border: #172030;
+  --color-dc-border-bright: #253449;
 
-  --color-dc-text: #e2e8f0;
+  --color-dc-text: #eef2f7;
   --color-dc-text-muted: #94a3b8;
   --color-dc-text-subtle: #64748b;
 
@@ -37,5 +37,31 @@
     font-family: var(--font-sans);
     background-color: var(--color-dc-bg);
     color: var(--color-dc-text);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(34, 211, 238, 0.25);
+    color: #ffffff;
+  }
+}
+
+@keyframes dc-glass-shimmer {
+  0% {
+    transform: translateX(-130%) skewX(-16deg);
+  }
+  100% {
+    transform: translateX(230%) skewX(-16deg);
+  }
+}
+
+.dc-shimmer-sweep {
+  animation: dc-glass-shimmer 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-shimmer-sweep {
+    animation: none;
+    opacity: 0;
   }
 }

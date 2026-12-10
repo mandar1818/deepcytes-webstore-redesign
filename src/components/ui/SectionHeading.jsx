@@ -23,14 +23,12 @@ export function SectionHeading({
           {eyebrow}
         </p>
       )}
-      <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+      <h2 className="text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl lg:text-[44px] lg:leading-[1.1]">
         {title}
         {highlight && (
           <>
             {' '}
-            <span className="bg-gradient-to-r from-dc-cyan-bright via-dc-cyan to-dc-blue bg-clip-text text-transparent">
-              {highlight}
-            </span>
+            <span className="text-dc-cyan-bright">{highlight}</span>
           </>
         )}
       </h2>

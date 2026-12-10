@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Maximize2, Play, X } from 'lucide-react'
 import { GUARDIENT_SCREENSHOTS } from '../../data/guardientData'
+import { useStore } from '../../context/useStore'
 import { cn } from '../../utils/cn'
 import { Container } from '../ui'
 
@@ -9,6 +10,7 @@ import { Container } from '../ui'
  * Interactive 5-screenshot horizontal gallery with prev/next controls, indicators, and lightbox.
  */
 export function ScreenshotGallery() {
+  const { openDemo } = useStore()
   const [activeIndex, setActiveIndex] = useState(0)
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const trackRef = useRef(null)
@@ -58,7 +60,15 @@ export function ScreenshotGallery() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => openDemo(activeIndex)}
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-4 text-xs font-semibold text-white transition-colors hover:border-dc-cyan/50 hover:text-dc-cyan-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright"
+            >
+              <Play className="h-3 w-3 fill-current text-dc-cyan-bright" />
+              <span>Interactive UI Mode</span>
+            </button>
             <span className="font-mono text-xs text-dc-text-muted">
               {activeIndex + 1} / {total}
             </span>
@@ -95,6 +105,7 @@ export function ScreenshotGallery() {
             return (
               <div
                 key={shot.id}
+                style={{ perspective: '1000px' }}
                 className="w-[240px] shrink-0 snap-center sm:w-[255px]"
               >
                 <button
@@ -105,7 +116,7 @@ export function ScreenshotGallery() {
                   }}
                   aria-label={`Open ${shot.title} screenshot in lightbox`}
                   className={cn(
-                    'group relative block w-full cursor-pointer overflow-hidden rounded-2xl border bg-dc-surface text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright',
+                    'group relative block w-full cursor-pointer overflow-hidden rounded-2xl border bg-dc-surface text-left transition-all duration-300 hover:[transform:rotateY(-4deg)_rotateX(2deg)_translateY(-4px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dc-cyan-bright',
                     isSelected
                       ? 'border-dc-cyan/60 shadow-[0_0_24px_-8px_rgba(6,182,212,0.4)]'
                       : 'border-dc-border hover:border-dc-border-bright',
